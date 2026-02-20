@@ -1,0 +1,409 @@
+﻿<Window x:Class="CopyTool.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CopyTool"
+        xmlns:prism="http://prismlibrary.com/"
+        prism:ViewModelLocator.AutoWireViewModel ="True"
+        mc:Ignorable="d"
+        Title="文件複製工具" Height="800" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        Background="#F5F7FA">
+
+    <Window.Resources>
+        <!-- 現代化按鈕樣式 -->
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Background" Value="#4A90E2"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#357ABD"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#CCCCCC"/>
+                    <Setter Property="Cursor" Value="Arrow"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 瀏覽按鈕樣式 -->
+        <Style x:Key="BrowseButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#7B68EE"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#6A5ACD"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- TextBox 樣式 -->
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D1D8E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                        Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 卡片容器樣式 -->
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.1" Color="#000000"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 標題區域 -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,20">
+            <StackPanel>
+                <TextBlock Text="文件複製工具"
+                           FontSize="28"
+                           FontWeight="Bold"
+                           Foreground="#2C3E50"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="逐個複製文件，確保大文件完整傳輸"
+                           FontSize="13"
+                           Foreground="#7F8C8D"
+                           HorizontalAlignment="Center"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 源資料夾選擇 -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="源資料夾 (A)"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#34495E"
+                           Margin="0,0,0,10"/>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0"
+                             Style="{StaticResource ModernTextBox}"
+                             Text="{Binding SourceFolder, Mode=TwoWay}"
+                             IsReadOnly="True"
+                             Margin="0,0,10,0"/>
+
+                    <Button Grid.Column="1"
+                            Content="瀏覽"
+                            Style="{StaticResource BrowseButton}"
+                            Command="{Binding BrowseSourceFolderCommand}"
+                            Width="100"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 目標資料夾選擇 -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="0,0,0,20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="目標資料夾 (B)"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#34495E"
+                           Margin="0,0,0,10"/>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0"
+                             Style="{StaticResource ModernTextBox}"
+                             Text="{Binding TargetFolder, Mode=TwoWay}"
+                             IsReadOnly="True"
+                             Margin="0,0,10,0"/>
+
+                    <Button Grid.Column="1"
+                            Content="瀏覽"
+                            Style="{StaticResource BrowseButton}"
+                            Command="{Binding BrowseTargetFolderCommand}"
+                            Width="100"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 複製按鈕 -->
+        <Button Grid.Row="3"
+                Content="開始複製"
+                Style="{StaticResource ModernButton}"
+                Command="{Binding CopyFilesCommand}"
+                Height="50"
+                FontSize="16"
+                Margin="0,0,0,20">
+            <Button.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.3" Color="#4A90E2"/>
+            </Button.Effect>
+        </Button>
+
+        <!-- 進度顯示區域 -->
+        <Border Grid.Row="4" Style="{StaticResource CardBorder}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="複製進度"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#34495E"
+                           Margin="0,0,0,15"/>
+
+                <!-- 統計信息 -->
+                <Grid Grid.Row="1" Margin="0,0,0,15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 總數 -->
+                    <Border Grid.Column="0" Background="#3498DB" CornerRadius="8" Padding="12,8" Margin="0,0,5,0">
+                        <StackPanel>
+                            <TextBlock Text="總數" FontSize="11" Foreground="White" Opacity="0.9" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding TotalFiles}" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 待複製 -->
+                    <Border Grid.Column="1" Background="#95A5A6" CornerRadius="8" Padding="12,8" Margin="5,0,5,0">
+                        <StackPanel>
+                            <TextBlock Text="待複製" FontSize="11" Foreground="White" Opacity="0.9" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding PendingFiles}" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 已完成 -->
+                    <Border Grid.Column="2" Background="#27AE60" CornerRadius="8" Padding="12,8" Margin="5,0,5,0">
+                        <StackPanel>
+                            <TextBlock Text="已完成" FontSize="11" Foreground="White" Opacity="0.9" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding CompletedFiles}" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 失敗 -->
+                    <Border Grid.Column="3" Background="#E74C3C" CornerRadius="8" Padding="12,8" Margin="5,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="失敗" FontSize="11" Foreground="White" Opacity="0.9" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding FailedFiles}" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 進度條 -->
+                <ProgressBar Grid.Row="2"
+                             Height="25"
+                             Value="{Binding Progress, Mode=OneWay}"
+                             Maximum="100"
+                             Margin="0,0,0,10">
+                    <ProgressBar.Style>
+                        <Style TargetType="ProgressBar">
+                            <Setter Property="Background" Value="#ECF0F1"/>
+                            <Setter Property="Foreground" Value="#27AE60"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ProgressBar">
+                                        <Border Background="{TemplateBinding Background}"
+                                                CornerRadius="12"
+                                                BorderThickness="0">
+                                            <Grid>
+                                                <Border Name="PART_Track" />
+                                                <Border Name="PART_Indicator"
+                                                        Background="{TemplateBinding Foreground}"
+                                                        CornerRadius="12"
+                                                        HorizontalAlignment="Left" />
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ProgressBar.Style>
+                </ProgressBar>
+
+                <!-- 進度文字 -->
+                <TextBlock Grid.Row="3"
+                           Text="{Binding ProgressText, Mode=OneWay}"
+                           FontSize="13"
+                           Foreground="#7F8C8D"
+                           Margin="0,0,0,15"/>
+
+                <!-- 文件列表 -->
+                <DataGrid Grid.Row="4"
+                          ItemsSource="{Binding FileItems}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="None"
+                          Background="White"
+                          BorderThickness="1"
+                          BorderBrush="#E1E8ED"
+                          RowHeight="35"
+                          CanUserResizeRows="False"
+                          SelectionMode="Single"
+                          AlternatingRowBackground="#F8F9FA">
+
+                    <DataGrid.Columns>
+                        <!-- 狀態 -->
+                        <DataGridTextColumn Header="狀態" Width="100" Binding="{Binding StatusText}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{Binding StatusColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="10,0"/>
+                                    <Setter Property="ToolTip" Value="{Binding ErrorMessage}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                            <Setter Property="ToolTip" Value="{x:Null}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <!-- 文件名 -->
+                        <DataGridTextColumn Header="文件名" Width="*" Binding="{Binding FileName}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="10,0"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <!-- 相對路徑 -->
+                        <DataGridTextColumn Header="路徑" Width="2*" Binding="{Binding RelativePath}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="10,0"/>
+                                    <Setter Property="Foreground" Value="#7F8C8D"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <!-- 文件大小 -->
+                        <DataGridTextColumn Header="大小" Width="100" Binding="{Binding FileSizeText}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="10,0"/>
+                                    <Setter Property="TextAlignment" Value="Right"/>
+                                    <Setter Property="Foreground" Value="#7F8C8D"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <!-- 錯誤訊息 -->
+                        <DataGridTextColumn Header="錯誤訊息" Width="2*" Binding="{Binding ErrorMessage}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="10,0"/>
+                                    <Setter Property="Foreground" Value="#E74C3C"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding ErrorMessage}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#F8F9FA"/>
+                            <Setter Property="Foreground" Value="#2C3E50"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="10,8"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                            <Setter Property="BorderBrush" Value="#E1E8ED"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- 版本信息 -->
+        <TextBlock Grid.Row="5"
+                   Text="Version 1.0.0 | 安全高效的文件複製工具"
+                   FontSize="11"
+                   Foreground="#95A5A6"
+                   HorizontalAlignment="Center"
+                   Margin="0,15,0,0"/>
+    </Grid>
+</Window>
